@@ -49,6 +49,12 @@ export interface AlternativeArticle {
   isOutlet?: boolean
 }
 
+/** Una foto del artículo: la completa (para el visor) y su miniatura (para la card). */
+export interface ArticlePhotoSource {
+  url: string
+  thumbUrl: string
+}
+
 /**
  * Una cajita del listado: el artículo cabecera con sus equivalentes.
  * Equivale a `ProductBox` en lupa-web.
@@ -60,6 +66,11 @@ export interface ProductBox {
   photoUrl?: string
   /** Miniatura para la card. Si falta, se usa `photoUrl`. */
   photoThumbUrl?: string
+  /**
+   * Todas las fotos del artículo, la principal primero. Con más de una, la card las muestra en un carrusel.
+   * Si falta, la única foto es `photoUrl`.
+   */
+  photos?: ArticlePhotoSource[]
   /** Líneas descriptivas. La primera es la principal. */
   details: string[]
   compatibleModels: CompatibleModel[]
@@ -87,6 +98,8 @@ export interface DetailArticle extends AlternativeArticle {
   marginPct?: number
   photoUrl?: string
   photoThumbUrl?: string
+  /** Todas las fotos de este artículo, la principal primero. Si falta, la única foto es `photoUrl`. */
+  photos?: ArticlePhotoSource[]
 }
 
 /**

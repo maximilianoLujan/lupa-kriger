@@ -106,8 +106,11 @@ function Content({
   const [article, ...alternatives] = detail.alternatives
   if (!article) return <p className="text-sm text-ink-soft">El artículo no tiene datos para mostrar.</p>
 
-  const photo = article.photoUrl ?? detail.photoUrl
-  const thumb = article.photoThumbUrl ?? detail.photoThumbUrl
+  // Las fotos del artículo pedido o, si no tiene, las de la cajita (las del primer alternativo con fotos).
+  const own = !!article.photoUrl
+  const photo = own ? article.photoUrl : detail.photoUrl
+  const thumb = own ? article.photoThumbUrl : detail.photoThumbUrl
+  const photos = own ? article.photos : detail.photos
   const description = [...new Set([...article.details, ...detail.details])]
   const models = detail.compatibleModels
 
@@ -117,6 +120,7 @@ function Content({
         <ArticlePhoto
           src={thumb ?? photo}
           fullSrc={photo}
+          photos={photos}
           alt={article.description}
           className="h-24 w-24 shrink-0 sm:h-32 sm:w-32"
         />

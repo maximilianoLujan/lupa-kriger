@@ -144,6 +144,12 @@ cliente HTTP: tal cual en `photoUrl` (foto completa, para el visor) y con `varia
 para la card; si no hay, la API manda la original). Sin `photoUrl`, o si la imagen falla (ruta vencida, por ejemplo),
 `ArticlePhoto` muestra el logo del cliente.
 
+Cada cajita y cada artículo de la ficha traen además `photoUrls`: las rutas firmadas de **todas** las fotos del artículo,
+la principal primero (hasta 10; ADR-0471 del ERP). La de la cajita es la lista del artículo que le da la foto (el
+encontrado o, si no tiene, el primer equivalente con fotos). El repositorio la traduce a `photos`
+(`{ url, thumbUrl }[]`); si la API todavía no manda la lista, arma una de un solo elemento con `photoUrl`. La API
+sirve hasta 600 fotos por minuto por IP, por eso el carrusel carga solo la foto que se está viendo.
+
 ### Agregar artículos al mock
 
 Sumá objetos al array de `src/data/articles/mock/articles.mock.ts`. El test de datos verifica que no haya códigos repetidos y que cada equivalente tenga stock para todas las sucursales de `warehouses.mock.ts`.
@@ -181,6 +187,7 @@ El carrito es un store de Zustand (`src/cart/store.ts`) persistido en `sessionSt
 - Stock con círculos de color: verde más de 5, amarillo entre 1 y 5, rojo sin stock. Más de 9 se muestra como "+9". Hay un solo depósito y la columna dice STOCK; si la API devuelve varios, aparece una columna por depósito con su nombre corto.
 - Layout mobile first: la cajita se apila en celular y se vuelve fila con columnas (foto, descripción, modelo, equivalentes) en pantallas grandes, como en lupa-web.
 - Fotos: la card muestra la miniatura (`photoThumbUrl`, o `photoUrl` si no hay) y al tocarla se abre la foto completa en un visor a pantalla completa (`PhotoLightbox`), que se cierra con Escape, con el botón o tocando fuera. Si el artículo no tiene URL o la imagen falla al cargar, `ArticlePhoto` muestra el logo del cliente, sin visor.
+- Carrusel de fotos: si el artículo tiene más de una foto (`photos`), la miniatura suma dos flechas y un indicador («1 / 3») para pasar de una a otra sin abrir el visor; después de la última vuelve a la primera. Al tocar la imagen, el visor abre en la foto que se está viendo y también tiene flechas (o ← y → del teclado) y contador. La ficha del artículo usa el mismo carrusel. Se carga solo la foto visible. En el mock, la primera cajita (pastilla de freno) tiene tres fotos.
 - Carrito (`src/cart/`): cada equivalente tiene un botón de agregar en la columna PEDIR; al tocarlo se convierte en un control − [cantidad] + donde también se puede escribir la cantidad a mano (`QuantityStepper`). Tras 2,5 s sin actividad el control se cierra solo y vuelve el botón con la cantidad que hay en el carrito; tocarlo de nuevo reabre el control. Llegar a 0 lo saca del carrito. Contador en el header y panel lateral con el mismo control y el total. Se persiste en `sessionStorage`. El envío del pedido todavía no existe.
 - Las columnas de la cabecera y de las cards comparten las grillas de `src/components/catalog/columns.ts`, así los títulos quedan alineados con el contenido.
 - Header con chips de secciones (`NavBar`). Las que todavía no existen (Pedidos, Ofertas, Favoritos, Mis vehículos, Cuenta corriente) se ven bloqueadas con candado y muestran "Próximamente" al pasar el mouse, enfocar o tocar. Para habilitar una, sacale `locked` en `NAV_ITEMS`.

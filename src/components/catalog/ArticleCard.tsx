@@ -26,7 +26,7 @@ function groupByBrand(models: CompatibleModel[]) {
 }
 
 /**
- * Cajita del listado: foto, código y descripción (sin las líneas de detalle), modelos compatibles y equivalentes.
+ * Cajita del listado: foto (carrusel si el artículo tiene varias), código y descripción (sin las líneas de detalle), modelos compatibles y equivalentes.
  * En mobile se apila; en desktop es una fila con columnas, como lupa-web. Con doble clic en un código (el de la
  * cajita o el de un equivalente) se abre la ficha de ese artículo.
  */
@@ -41,6 +41,7 @@ export function ArticleCard({ box, warehouses, query, onOpenDetail }: ArticleCar
         <ArticlePhoto
           src={box.photoThumbUrl ?? box.photoUrl}
           fullSrc={box.photoUrl}
+          photos={box.photos}
           alt={title}
           className="h-20 w-20 shrink-0 lg:h-28 lg:w-28"
         />

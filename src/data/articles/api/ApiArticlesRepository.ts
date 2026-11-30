@@ -2,6 +2,7 @@ import type { AxiosInstance } from 'axios'
 import type {
   AlternativeArticle,
   ArticleDetail,
+  ArticlePhotoSource,
   CompatibleModel,
   DetailArticle,
   ProductBox,
@@ -33,6 +34,8 @@ interface ApiAlternative {
   /** Punto de pedido (stock mínimo, decimal "5.000"); null si el usuario no tiene el permiso para verlo. */
   minStock?: string | null
   photoUrl: string | null
+  /** Todas las fotos del artículo (rutas firmadas), la principal primero. Una API anterior no lo manda. */
+  photoUrls?: string[]
 }
 interface ApiBox {
   code: string
@@ -42,6 +45,8 @@ interface ApiBox {
   alternatives: ApiAlternative[]
   /** Ruta firmada relativa a la API (`/v1/public/lupa/photos?token=…`), válida un día y sin sesión. */
   photoUrl: string | null
+  /** Todas las fotos del artículo que le da la foto a la cajita, la principal primero. Una API anterior no lo manda. */
+  photoUrls?: string[]
 }
 /** Ficha (`GET /v1/lupa/articles/detail`): cada artículo de la cajita con su ficha completa. */
 interface ApiDetailAlternative extends ApiAlternative {
@@ -115,8 +120,9 @@ interface ApiOrdersResponse {
  *                                                        nueva a la más vieja (lupaListOrders)
  *   POST /v1/lupa/orders { items: [{ code, quantity }], notes } → el pedido creado, con la misma forma que el
  *                                                        historial (lupaCreateOrder)
- *   GET /v1/public/lupa/photos?token=…&variant=thumb  → la foto (ruta firmada que viene en `photoUrl`; el navegador
- *                                                        la carga sin token de sesión)
+ *   GET /v1/public/lupa/photos?token=…&variant=thumb  → la foto (ruta firmada que viene en `photoUrl` y, con todas
+ *                                                        las del artículo, en `photoUrls`; el navegador la carga
+ *                                                        sin token de sesión)
  */
 export class ApiArticlesRepository implements ArticlesRepository {
   private readonly http: AxiosInstance
@@ -188,16 +194,32 @@ export class ApiArticlesRepository implements ArticlesRepository {
 }
 
 function toProductBox(box: ApiBox, baseUrl: string): ProductBox {
-  const photoUrl = photoSrc(baseUrl, box.photoUrl)
-  const photoThumbUrl = photoSrc(baseUrl, box.photoUrl, 'thumb')
   return {
     articleCode: box.code,
     description: box.name,
     details: box.details,
     compatibleModels: box.compatibleModels.map(toCompatibleModel),
     alternatives: box.alternatives.map(toAlternative),
-    ...(photoUrl && photoThumbUrl ? { photoUrl, photoThumbUrl } : {}),
+    ...photoFields(baseUrl, box),
   }
+}
+
+/**
+ * Fotos de una cajita o de un artículo: la lista `photoUrls` de la API o, si todavía no la manda, la única de
+ * `photoUrl`. La primera queda además en `photoUrl` / `photoThumbUrl`. Sin fotos no se agrega ninguna clave.
+ */
+function photoFields(
+  baseUrl: string,
+  source: { photoUrl: string | null; photoUrls?: string[] },
+): { photoUrl?: string; photoThumbUrl?: string; photos?: ArticlePhotoSource[] } {
+  const paths = source.photoUrls?.length ? source.photoUrls : source.photoUrl ? [source.photoUrl] : []
+  const photos = paths.flatMap((path): ArticlePhotoSource[] => {
+    const url = photoSrc(baseUrl, path)
+    const thumbUrl = photoSrc(baseUrl, path, 'thumb')
+    return url && thumbUrl ? [{ url, thumbUrl }] : []
+  })
+  const [first] = photos
+  return first ? { photoUrl: first.url, photoThumbUrl: first.thumbUrl, photos } : {}
 }
 
 /**
@@ -245,8 +267,6 @@ const optionalNumber = <K extends string>(key: K, value: string | null): Partial
   value == null ? {} : ({ [key]: Number(value) } as Record<K, number>)
 
 function toDetailArticle(a: ApiDetailAlternative, baseUrl: string): DetailArticle {
-  const photoUrl = photoSrc(baseUrl, a.photoUrl)
-  const photoThumbUrl = photoSrc(baseUrl, a.photoUrl, 'thumb')
   return {
     ...toAlternative(a),
     details: a.description,
@@ -258,7 +278,7 @@ function toDetailArticle(a: ApiDetailAlternative, baseUrl: string): DetailArticl
     costUpdatedAt: a.costUpdatedAt,
     ...optionalNumber('markupPct', a.markupPct),
     ...optionalNumber('marginPct', a.marginPct),
-    ...(photoUrl && photoThumbUrl ? { photoUrl, photoThumbUrl } : {}),
+    ...photoFields(baseUrl, a),
   }
 }
 
