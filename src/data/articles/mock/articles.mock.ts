@@ -1,15 +1,36 @@
-import type { ProductBox } from '../../../types/article'
+import type { ArticlePhotoSource, ProductBox } from '../../../types/article'
+
+/**
+ * Foto de mentira para probar el carrusel sin API: un SVG con un rótulo, en los grises y el rojo de la paleta.
+ * La miniatura es la misma imagen.
+ */
+function mockPhoto(label: string): ArticlePhotoSource {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">` +
+    `<rect width="400" height="400" fill="#f4f5f7"/>` +
+    `<circle cx="200" cy="170" r="90" fill="none" stroke="#e30613" stroke-width="14"/>` +
+    `<text x="200" y="340" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#555b64">${label}</text>` +
+    `</svg>`
+  const url = `data:image/svg+xml,${encodeURIComponent(svg)}`
+  return { url, thumbUrl: url }
+}
+
+const PASTILLA_PHOTOS = ['Frente', 'Dorso', 'Caja'].map(mockPhoto)
 
 /**
  * Artículos hardcodeados para el MVP. Misma forma que devolverá la API.
  * Stock y ubicación por sucursal usan los códigos de `warehouses.mock.ts`; algunos no tienen ubicación asignada.
  * Algunos tienen punto de pedido (`reorderPoint`), como lo ve el personal de la empresa, y un par tienen un precio
- * viejo (`priceUpdatedAt`), para ver el resaltado de los que llevan más de 30 días sin cambios.
+ * viejo (`priceUpdatedAt`), para ver el resaltado de los que llevan más de 30 días sin cambios. El primero tiene tres
+ * fotos (`photos`), para ver el carrusel; el resto no tiene y muestra el logo.
  */
 export const MOCK_ARTICLES: ProductBox[] = [
   {
     articleCode: '10001',
     description: 'PASTILLA DE FRENO DELANTERA',
+    photoUrl: PASTILLA_PHOTOS[0].url,
+    photoThumbUrl: PASTILLA_PHOTOS[0].thumbUrl,
+    photos: PASTILLA_PHOTOS,
     details: ['PASTILLA DE FRENO DELANTERA', 'JUEGO X4', 'ANCHO 140 MM / ALTO 60 MM'],
     compatibleModels: [
       { brandName: 'VOLKSWAGEN', model: 'GOL TREND', since: '2008', until: '2023' },

@@ -150,6 +150,30 @@ describe('ArticleCard', () => {
     expect(within(dialog).getByRole('img', { name: 'PASTILLA DE FRENO' })).toHaveAttribute('src', '/grande.jpg')
   })
 
+  it('con varias fotos la card muestra el carrusel y el visor abre la que se está viendo', async () => {
+    const user = userEvent.setup()
+    const photos = [1, 2, 3].map((n) => ({ url: `/grande-${n}.jpg`, thumbUrl: `/thumb-${n}.jpg` }))
+    render(
+      <ArticleCard
+        box={{ ...box, photoUrl: '/grande-1.jpg', photoThumbUrl: '/thumb-1.jpg', photos }}
+        warehouses={warehouses}
+        query=""
+      />,
+    )
+    const carousel = screen.getByRole('group', { name: /fotos de pastilla de freno/i })
+    expect(within(carousel).getByRole('img', { name: 'PASTILLA DE FRENO' })).toHaveAttribute('src', '/thumb-1.jpg')
+    expect(within(carousel).getByText('1 / 3')).toBeInTheDocument()
+
+    await user.click(within(carousel).getByRole('button', { name: 'Foto siguiente' }))
+    expect(within(carousel).getByRole('img', { name: 'PASTILLA DE FRENO' })).toHaveAttribute('src', '/thumb-2.jpg')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await user.click(within(carousel).getByRole('button', { name: /ver foto de pastilla de freno en grande/i }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('img', { name: 'PASTILLA DE FRENO' })).toHaveAttribute('src', '/grande-2.jpg')
+    expect(within(dialog).getByText('2 / 3')).toBeInTheDocument()
+  })
+
   it('el título es la descripción del primer equivalente con stock, sin su código', () => {
     const [fricRot, cobreq] = box.alternatives
     render(

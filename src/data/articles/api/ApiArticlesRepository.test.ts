@@ -75,8 +75,44 @@ describe('ApiArticlesRepository', () => {
         // La ruta firmada se vuelve absoluta (base del cliente HTTP); la miniatura pide `variant=thumb`.
         photoUrl: 'https://api.test/v1/public/lupa/photos?token=abc.def',
         photoThumbUrl: 'https://api.test/v1/public/lupa/photos?token=abc.def&variant=thumb',
+        // Una API que todavía no manda `photoUrls`: la única foto es la de `photoUrl`.
+        photos: [
+          {
+            url: 'https://api.test/v1/public/lupa/photos?token=abc.def',
+            thumbUrl: 'https://api.test/v1/public/lupa/photos?token=abc.def&variant=thumb',
+          },
+        ],
       },
     ])
+  })
+
+  it('con varias fotos (`photoUrls`) arma la lista en el orden de la API; la primera es la principal', async () => {
+    const photo = (n: number) => `/v1/public/lupa/photos?token=f${n}.sig`
+    const { http } = replyWith(200, {
+      ...EMPTY,
+      total: 1,
+      items: [
+        {
+          code: 'X',
+          name: 'X',
+          details: [],
+          compatibleModels: [],
+          alternatives: [],
+          photoUrl: photo(1),
+          photoUrls: [photo(1), photo(2), photo(3)],
+        },
+      ],
+    })
+    const [box] = (await new ApiArticlesRepository(http).search({ query: '', page: 1 })).data
+
+    expect(box.photos).toEqual(
+      [1, 2, 3].map((n) => ({
+        url: `https://api.test${photo(n)}`,
+        thumbUrl: `https://api.test${photo(n)}&variant=thumb`,
+      })),
+    )
+    expect(box.photoUrl).toBe(`https://api.test${photo(1)}`)
+    expect(box.photoThumbUrl).toBe(`https://api.test${photo(1)}&variant=thumb`)
   })
 
   it('pasa la ubicación de cada equivalente; si viene vacía, el equivalente queda sin `locations`', async () => {
@@ -140,6 +176,7 @@ describe('ApiArticlesRepository', () => {
     const res = await new ApiArticlesRepository(http).search({ query: 'x', page: 1 })
     expect(res.data[0]).not.toHaveProperty('photoUrl')
     expect(res.data[0]).not.toHaveProperty('photoThumbUrl')
+    expect(res.data[0]).not.toHaveProperty('photos')
   })
 
   describe('photoSrc', () => {
@@ -338,6 +375,7 @@ describe('ApiArticlesRepository.createOrder', () => {
           locations: { GUA: 'Estante 4' },
           minStock: '5.000',
           photoUrl: '/v1/public/lupa/photos?token=abc.def',
+          photoUrls: ['/v1/public/lupa/photos?token=abc.def', '/v1/public/lupa/photos?token=otra.def'],
           description: ['Rosca 3/4'],
           categoryName: 'Filtros',
           compatibleModels: [{ make: 'Citroën', model: 'C3', yearFrom: null, yearTo: null }],
@@ -385,6 +423,16 @@ describe('ApiArticlesRepository.createOrder', () => {
       marginPct: 50,
       photoUrl: 'https://api.test/v1/public/lupa/photos?token=abc.def',
       photoThumbUrl: 'https://api.test/v1/public/lupa/photos?token=abc.def&variant=thumb',
+      photos: [
+        {
+          url: 'https://api.test/v1/public/lupa/photos?token=abc.def',
+          thumbUrl: 'https://api.test/v1/public/lupa/photos?token=abc.def&variant=thumb',
+        },
+        {
+          url: 'https://api.test/v1/public/lupa/photos?token=otra.def',
+          thumbUrl: 'https://api.test/v1/public/lupa/photos?token=otra.def&variant=thumb',
+        },
+      ],
     })
     // Lo que la API no puede calcular no se inventa.
     const fram = detail.alternatives[1]

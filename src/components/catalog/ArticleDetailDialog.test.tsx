@@ -110,6 +110,40 @@ describe('ArticleDetailDialog', () => {
     expect(within(dialog).getByText('desde 2010')).toBeInTheDocument()
   })
 
+  it('con varias fotos la ficha usa el mismo carrusel: las del artículo o, si no tiene, las de la cajita', async () => {
+    const photos = (name: string) => [1, 2].map((n) => ({ url: `/${name}-${n}.jpg`, thumbUrl: `/${name}-${n}-thumb.jpg` }))
+    const [skf, dolz] = detail.alternatives
+    const own = { ...skf, photoUrl: '/skf-1.jpg', photoThumbUrl: '/skf-1-thumb.jpg', photos: photos('skf') }
+    const boxPhotos = { photoUrl: '/caja-1.jpg', photoThumbUrl: '/caja-1-thumb.jpg', photos: photos('caja') }
+    const { user } = open(repoWith(async () => ({ ...detail, ...boxPhotos, alternatives: [own, dolz] })))
+
+    const carousel = await screen.findByRole('group', { name: 'Fotos de BOMBA AGUA RENAULT MEGANE III' })
+    const thumb = () => within(carousel).getByRole('img', { name: 'BOMBA AGUA RENAULT MEGANE III' })
+    expect(thumb()).toHaveAttribute('src', '/skf-1-thumb.jpg')
+    expect(within(carousel).getByText('1 / 2')).toBeInTheDocument()
+
+    await user.click(within(carousel).getByRole('button', { name: 'Foto siguiente' }))
+    expect(thumb()).toHaveAttribute('src', '/skf-2-thumb.jpg')
+
+    await user.click(within(carousel).getByRole('button', { name: /ver foto de .* en grande/i }))
+    const lightbox = screen.getByRole('dialog', { name: 'Foto de BOMBA AGUA RENAULT MEGANE III' })
+    expect(within(lightbox).getByRole('img')).toHaveAttribute('src', '/skf-2.jpg')
+    expect(within(lightbox).getByText('2 / 2')).toBeInTheDocument()
+  })
+
+  it('sin fotos propias, la ficha muestra las de la cajita', async () => {
+    const boxPhotos = {
+      photoUrl: '/caja-1.jpg',
+      photoThumbUrl: '/caja-1-thumb.jpg',
+      photos: [1, 2].map((n) => ({ url: `/caja-${n}.jpg`, thumbUrl: `/caja-${n}-thumb.jpg` })),
+    }
+    open(repoWith(async () => ({ ...detail, ...boxPhotos })))
+
+    const carousel = await screen.findByRole('group', { name: 'Fotos de BOMBA AGUA RENAULT MEGANE III' })
+    expect(within(carousel).getByRole('img')).toHaveAttribute('src', '/caja-1-thumb.jpg')
+    expect(within(carousel).getByText('1 / 2')).toBeInTheDocument()
+  })
+
   it('lista los alternativos y con doble clic en su código pasa a esa ficha', async () => {
     const { onOpen, user } = open(repoWith(async () => detail))
     const dialog = screen.getByRole('dialog')
