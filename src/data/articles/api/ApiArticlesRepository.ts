@@ -31,6 +31,8 @@ interface ApiAlternative {
   stock: Record<string, string>
   /** Ubicación principal por código de depósito; vacío si el usuario no tiene el permiso para verla. */
   locations?: Record<string, string>
+  /** Ubicación de la ficha del artículo; null si no tiene o sin el permiso. Una API anterior no lo manda. */
+  generalLocation?: string | null
   /** Punto de pedido (stock mínimo, decimal "5.000"); null si el usuario no tiene el permiso para verlo. */
   minStock?: string | null
   photoUrl: string | null
@@ -258,6 +260,7 @@ function toAlternative(a: ApiAlternative): AlternativeArticle {
     ...(a.priceUpdatedAt ? { priceUpdatedAt: a.priceUpdatedAt } : {}),
     stock: Object.fromEntries(Object.entries(a.stock).map(([code, qty]) => [code, Number(qty)])),
     ...(a.locations && Object.keys(a.locations).length > 0 ? { locations: a.locations } : {}),
+    ...(a.generalLocation?.trim() ? { generalLocation: a.generalLocation.trim() } : {}),
     ...(a.minStock != null ? { reorderPoint: Number(a.minStock) } : {}),
   }
 }

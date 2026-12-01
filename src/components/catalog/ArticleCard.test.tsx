@@ -99,6 +99,21 @@ describe('ArticleCard', () => {
     expect(screen.getByTitle('Ubicación: A-03-12')).toHaveTextContent('Ubic. A-03-12')
   })
 
+  it('si el artículo tiene ubicación en su ficha, se muestra esa y no la de cada sucursal', () => {
+    const [fricRot] = box.alternatives
+    render(
+      <ArticleCard
+        box={{
+          ...box,
+          alternatives: [{ ...fricRot, generalLocation: 'D39/C01', locations: { GUA: 'D86 PISO', DEP: 'D86 PISO' } }],
+        }}
+        warehouses={warehouses}
+        query=""
+      />,
+    )
+    expect(screen.getByTitle('Ubicación: D39/C01')).toHaveTextContent('Ubic. D39/C01')
+  })
+
   it('muestra el punto de pedido de cada equivalente que lo tiene', () => {
     const [fricRot, cobreq] = box.alternatives
     render(

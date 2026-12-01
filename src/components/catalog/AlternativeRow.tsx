@@ -4,6 +4,7 @@ import { ALT_GRID } from './columns'
 import { ArticleCode } from './ArticleCode'
 import { Highlight } from './Highlight'
 import { PriceTag } from './PriceTag'
+import { shelfLocation } from './shelfLocation'
 import { StockBadge } from './StockBadge'
 
 interface AlternativeRowProps {
@@ -12,20 +13,6 @@ interface AlternativeRowProps {
   query: string
   /** Abre la ficha del artículo (doble clic en el código). */
   onOpenDetail?: (code: string) => void
-}
-
-/**
- * Ubicación en la estantería, en el orden de las columnas de stock. Con una sola sucursal va la ubicación
- * sola ("A-03-12"); con varias, cada una con el nombre corto de su sucursal ("GUA A-03-12 · DEP B-01").
- */
-function shelfLocation(article: AlternativeArticle, warehouses: Warehouse[]): string {
-  return warehouses
-    .flatMap((w) => {
-      const location = article.locations?.[w.code]?.trim()
-      if (!location) return []
-      return [warehouses.length > 1 ? `${w.shortName} ${location}` : location]
-    })
-    .join(' · ')
 }
 
 /** Cantidad sin ceros de más: 5 → "5", 2.5 → "2,5". */
