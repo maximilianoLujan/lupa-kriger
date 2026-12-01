@@ -42,6 +42,11 @@ export interface AlternativeArticle {
    */
   locations?: Record<string, string>
   /**
+   * Ubicación de la ficha del artículo en el ERP (ej. "D39/C01"): es la que se muestra, antes que la de cada
+   * sucursal. Solo viene para el personal de la empresa y si el artículo la tiene cargada.
+   */
+  generalLocation?: string
+  /**
    * Punto de pedido: el stock mínimo del artículo, a partir del cual hay que reponer. Solo viene para el
    * personal de la empresa; 0 es que no tiene uno cargado.
    */

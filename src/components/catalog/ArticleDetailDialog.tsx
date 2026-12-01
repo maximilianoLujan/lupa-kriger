@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import type { ArticlesRepository } from '../../data/articles'
 import { useArticleDetail } from '../../hooks/useArticleDetail'
 import type { ArticleDetail, CompatibleModel, DetailArticle, Warehouse } from '../../types/article'
+import { shelfLocation } from './shelfLocation'
 import { formatDate } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { yearRange } from '../../utils/yearRange'
@@ -84,16 +85,6 @@ function Stock({ article, warehouses }: { article: DetailArticle; warehouses: Wa
   )
 }
 
-function locationText(article: DetailArticle, warehouses: Warehouse[]): string {
-  return warehouses
-    .flatMap((w) => {
-      const location = article.locations?.[w.code]?.trim()
-      if (!location) return []
-      return [warehouses.length > 1 ? `${w.shortName} ${location}` : location]
-    })
-    .join(' · ')
-}
-
 function Content({
   detail,
   warehouses,
@@ -158,7 +149,7 @@ function Content({
         <Field label="Stock mínimo">
           {article.reorderPoint === undefined ? null : formatQuantity(article.reorderPoint)}
         </Field>
-        <Field label="Ubicación">{locationText(article, warehouses)}</Field>
+        <Field label="Ubicación">{shelfLocation(article, warehouses)}</Field>
         <Field label="Códigos OEM">{article.oemCodes.join(' · ')}</Field>
       </dl>
 

@@ -127,8 +127,8 @@ describe('ApiArticlesRepository', () => {
           details: [],
           compatibleModels: [],
           alternatives: [
-            { ...alternative, code: 'FR-100', locations: { GUA: 'A-03-12', NOR: 'Estante 4' } },
-            { ...alternative, code: 'MN-200', locations: {} },
+            { ...alternative, code: 'FR-100', locations: { GUA: 'A-03-12', NOR: 'Estante 4' }, generalLocation: ' D39/C01 ' },
+            { ...alternative, code: 'MN-200', locations: {}, generalLocation: null },
           ],
           photoUrl: null,
         },
@@ -138,6 +138,9 @@ describe('ApiArticlesRepository', () => {
     const [fram, mann] = res.data[0].alternatives
     expect(fram.locations).toEqual({ GUA: 'A-03-12', NOR: 'Estante 4' })
     expect(mann).not.toHaveProperty('locations')
+    // La ubicación de la ficha viaja aparte; sin dato, la clave no se agrega.
+    expect(fram.generalLocation).toBe('D39/C01')
+    expect(mann).not.toHaveProperty('generalLocation')
   })
 
   it('pasa el punto de pedido de cada equivalente; sin permiso (null) el equivalente queda sin `reorderPoint`', async () => {
